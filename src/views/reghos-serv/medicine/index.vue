@@ -65,7 +65,7 @@
       <el-table-column label="药品类型" align="center" prop="recipel" width="140">
         <template slot-scope="scope">
            <el-tag  type="success"  :options="dict.type.chufang_feichufang"  v-if="scope.row.recipel==0">非处方</el-tag>
-          <el-tag  type="primary"   :options="dict.type.chufang_feichufang" v-if="scope.row.recipel==1">处方</el-tag>
+          <el-tag  type="primary"    v-if="scope.row.recipel==1">处方</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="210">
