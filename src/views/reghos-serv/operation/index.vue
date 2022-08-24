@@ -1,5 +1,7 @@
 <template>
   <div class="app-container">
+     <el-card>
+      <el-row :align="16">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="手术名称" prop="operationName">
         <el-input
@@ -9,20 +11,16 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="科室id" prop="depId">
-        <el-input
-          v-model="queryParams.depId"
-          placeholder="请输入科室id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+      
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
-
+      </el-row>
+    </el-card><br>
+     <el-card>
+      <el-row :align="16">
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
@@ -34,28 +32,8 @@
           v-hasPermi="['reghos-serv:operation:add']"
         >新增</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['reghos-serv:operation:edit']"
-        >修改</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['reghos-serv:operation:remove']"
-        >删除</el-button>
-      </el-col>
+    
+     
       <el-col :span="1.5">
         <el-button
           type="warning"
@@ -71,24 +49,25 @@
 
     <el-table v-loading="loading" :data="operationList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="手术项目id" align="center" prop="operationId" v-if="true"/>
-      <el-table-column label="手术名称" align="center" prop="operationName" />
-      <el-table-column label="科室id" align="center" prop="depId" />
-      <el-table-column label="手术费用" align="center" prop="operationPrice" />
-      <el-table-column label="软删除 0删除/1默认" align="center" prop="softDel" />
+      <el-table-column label="手术项目id" align="center" prop="operationId" v-if="true" width="100"/>
+      <el-table-column label="手术名称" align="center" prop="operationName" width="125" />
+      <el-table-column label="科室" align="center" prop="depName" width="170"/>
+      <el-table-column label="手术费用" align="center" prop="operationPrice" width="200"/>
       <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="210">
         <template slot-scope="scope">
           <el-button
-            size="mini"
-            type="text"
+            size="small"
+            type="warning"
+            plain
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['reghos-serv:operation:edit']"
           >修改</el-button>
           <el-button
-            size="mini"
-            type="text"
+            size="small"
+            type="danger"
+            plain
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['reghos-serv:operation:remove']"
@@ -96,7 +75,7 @@
         </template>
       </el-table-column>
     </el-table>
-
+     <el-col :span="16">
     <pagination
       v-show="total>0"
       :total="total"
@@ -104,22 +83,29 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
-
+     </el-col>
+      </el-row>
+    </el-card>
     <!-- 添加或修改手术项目对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="手术名称" prop="operationName">
           <el-input v-model="form.operationName" placeholder="请输入手术名称" />
         </el-form-item>
-        <el-form-item label="科室id" prop="depId">
-          <el-input v-model="form.depId" placeholder="请输入科室id" />
+        <el-form-item label="科室" prop="depId">
+          <el-select v-model="form.depId" placeholder="选择科室" clearable>
+          <el-option
+            v-for="dep in depList"
+            :key="dep.deptId"
+            :label="dep.deptName"
+            :value="dep.deptId"
+          />
+        </el-select>
         </el-form-item>
         <el-form-item label="手术费用" prop="operationPrice">
           <el-input v-model="form.operationPrice" placeholder="请输入手术费用" />
         </el-form-item>
-        <el-form-item label="软删除 0删除/1默认" prop="softDel">
-          <el-input v-model="form.softDel" placeholder="请输入软删除 0删除/1默认" />
-        </el-form-item>
+        
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
@@ -134,11 +120,13 @@
 
 <script>
 import { listOperation, getOperation, delOperation, addOperation, updateOperation } from "@/api/reghos-serv/operation";
+import { listDept } from "@/api/system/dept";
 
 export default {
   name: "Operation",
   data() {
     return {
+      depList: [],
       // 按钮loading
       buttonLoading: false,
       // 遮罩层
@@ -175,8 +163,15 @@ export default {
   },
   created() {
     this.getList();
+    this.getDepList();
   },
   methods: {
+    getDepList() {
+      this.loading = true;
+      listDept().then(res => {
+        this.depList = res.data;
+      })
+    },
     /** 查询手术项目列表 */
     getList() {
       this.loading = true;
@@ -194,9 +189,10 @@ export default {
     // 表单重置
     reset() {
       this.form = {
+        depId: undefined,
         operationId: undefined,
         operationName: undefined,
-        depId: undefined,
+        depName: undefined,
         operationPrice: undefined,
         softDel: undefined,
         createBy: undefined,
