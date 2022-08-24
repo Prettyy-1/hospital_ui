@@ -12,6 +12,17 @@ export function login(username, password, code, uuid) {
   })
 }
 
+export function patientLogin(username, password, code, uuid) {
+  return request({
+    url: '/auth/patientLogin',
+    headers: {
+      isToken: false
+    },
+    method: 'post',
+    data: { username, password, code, uuid }
+  })
+}
+
 // 刷新方法
 export function refreshToken() {
   return request({
