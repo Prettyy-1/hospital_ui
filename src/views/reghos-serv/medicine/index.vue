@@ -1,5 +1,7 @@
 <template>
   <div class="app-container">
+    <el-card>
+      <el-row :align="16">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="药品名" prop="medicineName">
         <el-input
@@ -9,23 +11,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="药品价格" prop="medicinePrice">
-        <el-input
-          v-model="queryParams.medicinePrice"
-          placeholder="请输入药品价格"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="软删除 0删除/1默认" prop="softDel">
-        <el-input
-          v-model="queryParams.softDel"
-          placeholder="请输入软删除 0删除/1默认"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="1处方/0非处方" prop="recipel">
+  
+      <el-form-item label="药品类型" prop="recipel">
         <el-select v-model="queryParams.recipel" placeholder="请选择1处方/0非处方" clearable>
           <el-option
             v-for="dict in dict.type.chufang_feichufang"
@@ -40,7 +27,10 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
-
+      </el-row>
+    </el-card><br>
+    <el-card>
+      <el-row :align="16">
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
@@ -51,28 +41,6 @@
           @click="handleAdd"
           v-hasPermi="['reghos-serv:medicine:add']"
         >新增</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['reghos-serv:medicine:edit']"
-        >修改</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['reghos-serv:medicine:remove']"
-        >删除</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -89,29 +57,31 @@
 
     <el-table v-loading="loading" :data="medicineList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="药品id" align="center" prop="medicineId" v-if="true"/>
-      <el-table-column label="药品名" align="center" prop="medicineName" />
-      <el-table-column label="药品价格" align="center" prop="medicinePrice" />
-      <el-table-column label="药品库存" align="center" prop="medicineStock" />
+      <el-table-column label="药品id" align="center" prop="medicineId" width="100" v-if="true"/>
+      <el-table-column label="药品名" align="center" prop="medicineName" width="190" />
+      <el-table-column label="药品价格" align="center" prop="medicinePrice" width="120"/>
+      <el-table-column label="药品库存" align="center" prop="medicineStock" width="140"/>
       <el-table-column label="药品注意事项" align="center" prop="medicineDetails" />
-      <el-table-column label="软删除 0删除/1默认" align="center" prop="softDel" />
-      <el-table-column label="1处方/0非处方" align="center" prop="recipel">
+      <el-table-column label="药品类型" align="center" prop="recipel" width="140">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.chufang_feichufang" :value="scope.row.recipel"/>
+           <el-tag  type="success"  :options="dict.type.chufang_feichufang"  v-if="scope.row.recipel==1" aria-label="非处方">非处方</el-tag>
+          <el-tag  type="primary"   :options="dict.type.chufang_feichufang" v-if="scope.row.recipel==0" aria-label="处方">处方</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="210">
         <template slot-scope="scope">
           <el-button
-            size="mini"
-            type="text"
+            size="small"
+            type="warning"
+            plain
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['reghos-serv:medicine:edit']"
           >修改</el-button>
           <el-button
-            size="mini"
-            type="text"
+            size="small"
+            type="danger"
+            plain
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['reghos-serv:medicine:remove']"
@@ -119,7 +89,7 @@
         </template>
       </el-table-column>
     </el-table>
-
+      <el-col :span="16">
     <pagination
       v-show="total>0"
       :total="total"
@@ -127,6 +97,9 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
+      </el-col>
+      </el-row>
+    </el-card>
 
     <!-- 添加或修改药品对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
@@ -140,19 +113,17 @@
         <el-form-item label="药品库存" prop="medicineStock">
           <el-input v-model="form.medicineStock" placeholder="请输入药品库存" />
         </el-form-item>
-        <el-form-item label="药品注意事项" prop="medicineDetails">
+        <el-form-item label="注意事项" prop="medicineDetails">
           <el-input v-model="form.medicineDetails" placeholder="请输入药品注意事项" />
         </el-form-item>
-        <el-form-item label="软删除 0删除/1默认" prop="softDel">
-          <el-input v-model="form.softDel" placeholder="请输入软删除 0删除/1默认" />
-        </el-form-item>
-        <el-form-item label="1处方/0非处方" prop="recipel">
+        
+        <el-form-item label="药品类型" prop="recipel">
           <el-select v-model="form.recipel" placeholder="请选择1处方/0非处方">
             <el-option
               v-for="dict in dict.type.chufang_feichufang"
               :key="dict.value"
               :label="dict.label"
-:value="parseInt(dict.value)"
+              :value="parseInt(dict.value)"
             ></el-option>
           </el-select>
         </el-form-item>
@@ -198,7 +169,6 @@ export default {
         pageNum: 1,
         pageSize: 10,
         medicineName: undefined,
-        medicinePrice: undefined,
         softDel: undefined,
         recipel: undefined
       },
@@ -220,9 +190,6 @@ export default {
         ],
         medicineDetails: [
           { required: true, message: "药品注意事项不能为空", trigger: "blur" }
-        ],
-        softDel: [
-          { required: true, message: "软删除 0删除/1默认不能为空", trigger: "blur" }
         ],
         recipel: [
           { required: true, message: "1处方/0非处方不能为空", trigger: "change" }
