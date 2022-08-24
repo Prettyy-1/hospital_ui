@@ -1,5 +1,17 @@
 import request from '@/utils/request'
 
+
+export function getUserList(depId) {
+  return request({
+    url: '/system/user/userListByDepId',
+    method: 'get',
+    params: {
+      depId:depId
+    }
+  })
+}
+
+
 export function getHaha(user) {
   return request({
     url: '/reghos-serv/schedule/haha',
