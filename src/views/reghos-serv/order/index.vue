@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item prop="medicineId">
+      <el-form-item prop="moId">
         <el-input
           v-model="queryParams.moId"
           placeholder="请输入药品订单id"
@@ -112,20 +112,6 @@
         <el-form-item label="药品数量" prop="medicineNum">
           <el-input v-model="form.medicineNum" placeholder="请输入药品数量" />
         </el-form-item>
-        <el-form-item label="药品单价" prop="medicinePrice">
-          <el-input v-model="form.medicinePrice" placeholder="请输入药品单价" />
-        </el-form-item>
-        <el-form-item label="订单总价" prop="moTotalPrice">
-          <el-input v-model="form.moTotalPrice" placeholder="请输入订单总价" />
-        </el-form-item>
-        <el-form-item label="订单时间" prop="moDate">
-          <el-date-picker clearable
-            v-model="form.moDate"
-            type="datetime"
-            value-format="yyyy-MM-dd HH:mm:ss"
-            placeholder="请选择订单时间">
-          </el-date-picker>
-        </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
@@ -142,8 +128,8 @@
     <!-- 订单详情对话框 -->
     <el-dialog :title="title2" :visible.sync="open2" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="药品id" prop="medicineId">
-          <el-input v-model="form.medicineId" placeholder="请输入药品id" />
+        <el-form-item label="药品名称" prop="medicineId">
+          <el-input v-model="form.medicineName" placeholder="请输入药品id" />
         </el-form-item>
         <el-form-item label="药品数量" prop="medicineNum">
           <el-input v-model="form.medicineNum" placeholder="请输入药品数量" />
@@ -172,16 +158,16 @@
           <el-input v-model="form.nickName" placeholder="请输入处方id" />
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <!-- <div slot="footer" class="dialog-footer">
         <el-button :loading="buttonLoading" type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
-      </div>
+      </div> -->
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { listOrder, getOrder, delOrder, addOrder, updateOrder } from "@/api/reghos-serv/order";
+import { listOrder, getOrder, delOrder, addOrder, updateOrder ,queryPrescription} from "@/api/reghos-serv/order";
 
 export default {
   name: "Order",
@@ -210,10 +196,13 @@ export default {
       open: false,
       open2: false,
       // 查询参数
+      queryParams2:{
+        prescriptionId:""
+      },
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        medicineId: undefined,
+        moId: undefined,
       },
       // 表单参数
       form: {},
@@ -276,9 +265,21 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.reset();
+      
+      // this.loading = true;
+      // queryPrescription(this.queryParams2.prescriptionId).then(response => {
+      //   this.form = response.rows;
+   
+
+
+
+        
+      // });
       this.open = true;
+      this.loading = false;
       this.title = "添加药品订单";
+      this.reset();
+      
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
