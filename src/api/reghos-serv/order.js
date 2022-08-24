@@ -17,6 +17,22 @@ export function getOrder(moId) {
   })
 }
 
+// 查询处方详情
+export function queryPrescription(prescriptionId) {
+  return request({
+    url: '/reghos-serv/medicine_order/queryPrescription/' + prescriptionId,
+    method: 'get'
+  })
+}
+
+// 查询药品订单详细
+export function getOrder2(moId) {
+  return request({
+    url: '/reghos-serv/medicine_order/' + moId,
+    method: 'get'
+  })
+}
+
 // 新增药品订单
 export function addOrder(data) {
   return request({
