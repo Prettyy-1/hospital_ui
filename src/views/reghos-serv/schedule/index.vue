@@ -8,8 +8,8 @@
           value-format="yyyy-MM-dd"
           placeholder="请选择排班日期">
         </el-date-picker>
-      </el-form-item>
-      <el-form-item label="上午，下午" prop="scheduleTime">
+      </el-form-item>&nbsp;&nbsp;&nbsp;&nbsp;
+      <el-form-item label="排班时间" prop="scheduleTime">
         <el-select v-model="queryParams.scheduleTime" placeholder="请选择上午，下午" clearable>
           <el-option
             v-for="dict in dict.type.morning_afternoon"
@@ -23,7 +23,7 @@
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
-    </el-form>
+    </el-form><br>
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
@@ -85,7 +85,7 @@
           <span>{{ parseTime(scope.row.scheduleDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="上午，下午" align="center" prop="scheduleTime">
+      <el-table-column label="排班时间" align="center" prop="scheduleTime">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.morning_afternoon" :value="scope.row.scheduleTime"/>
         </template>
@@ -143,7 +143,7 @@
             placeholder="请选择排班日期">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="上午，下午" prop="scheduleTime">
+        <el-form-item label="排班时间" prop="scheduleTime">
           <el-select v-model="form.scheduleTime" placeholder="请选择上午，下午">
             <el-option
               v-for="dict in dict.type.morning_afternoon"
@@ -220,7 +220,7 @@ export default {
           { required: true, message: "排班日期不能为空", trigger: "blur" }
         ],
         scheduleTime: [
-          { required: true, message: "上午，下午不能为空", trigger: "change" }
+          { required: true, message: "排班时间不能为空", trigger: "change" }
         ],
       }
     };
