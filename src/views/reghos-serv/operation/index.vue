@@ -155,7 +155,14 @@ export default {
         depId: undefined,
       },
       // 表单参数
-      form: {},
+      form: {
+         operationName: [
+          { required: true, message: "手术名称不能为空", trigger: "blur" }
+        ],
+        operationPrice: [
+          { required: true, message: "手术价格不能为空", trigger: "blur" }
+        ]
+      },
       // 表单校验
       rules: {
       }
