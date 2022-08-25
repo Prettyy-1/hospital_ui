@@ -101,9 +101,6 @@
     <!-- 添加或修改血常规结果对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="病人id" prop="patientId">
-          <el-input v-model="form.patientId" placeholder="请输入病人id" />
-        </el-form-item>
         <el-form-item label="病人姓名" prop="patientName">
           <el-input v-model="form.patientName" placeholder="请输入病人姓名" />
         </el-form-item>
