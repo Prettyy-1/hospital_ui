@@ -54,17 +54,7 @@
   <el-row>
 
     <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['reghos-serv:register:add']"
-          >新增</el-button
-        >
-      </el-col>
+  
       <el-col :span="1.5">
         <el-button
           type="warning"
@@ -94,7 +84,7 @@
         prop="registerId"
         v-if="true"
       />
-      <el-table-column label="用户id" align="center" prop="patientId" />
+      <el-table-column label="用户名称" align="center" prop="patientName" />
       <el-table-column label="医生姓名" align="center" prop="userName" />
       <el-table-column
         label="挂号时间"
@@ -131,15 +121,7 @@
             v-hasPermi="['reghos-serv:register:edit']"
             >修改</el-button
           >
-          <el-button
-            size="small"
-            type="danger"
-            plain
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['reghos-serv:register:remove']"
-            >删除</el-button
-          >
+          
         </template>
       </el-table-column>
     </el-table>
@@ -162,9 +144,6 @@
         <el-form-item label="用户id" prop="patientId">
           <el-input v-model="form.patientId" placeholder="请输入用户id" />
         </el-form-item>
-        <el-form-item label="医生姓名" prop="userName">
-          <el-input v-model="form.userName" placeholder="请输入医生姓名" />
-        </el-form-item>
         <el-form-item label="挂号时间" prop="registerDate">
           <el-date-picker
             clearable
@@ -176,7 +155,17 @@
           </el-date-picker>
         </el-form-item>
         <el-form-item label="科室名称" prop="depName">
-          <el-input v-model="form.depName" placeholder="请输入科室名称" />
+           <el-select v-model="form.depName" placeholder="选择科室" clearable>
+          <el-option
+            v-for="dep in depList"
+            :key="dep.deptId"
+            :label="dep.deptName"
+            :value="dep.deptName"
+          />
+        </el-select>
+        </el-form-item>
+         <el-form-item label="医生姓名" prop="userName">
+          <el-input v-model="form.userName" placeholder="请输入医生姓名" />
         </el-form-item>
         <el-form-item label="挂号价格" prop="registerPrice">
           <el-input v-model="form.registerPrice" placeholder="请输入挂号价格" />
@@ -207,11 +196,15 @@ import {
   addRegister,
   updateRegister,
 } from "@/api/reghos-serv/register";
+import{ listDept } from "@/api/system/dept"
 
 export default {
   name: "Register",
   data() {
     return {
+      patientName:"",
+      //下拉按钮科室
+      depList:{},
       // 按钮loading
       buttonLoading: false,
       // 遮罩层
@@ -251,8 +244,16 @@ export default {
   },
   created() {
     this.getList();
+    this.getDaptList();
   },
   methods: {
+    /**下拉框科室名称 */
+    getDaptList(){
+      this.loading = true;
+      listDept().then((res) => {
+        this.depList = res.data;  
+      });
+    },
     /** 查询挂号列表 */
     getList() {
       this.loading = true;
@@ -270,6 +271,7 @@ export default {
     // 表单重置
     reset() {
       this.form = {
+        patientName:undefined,
         registerId: undefined,
         patientId: undefined,
         userId: undefined,
