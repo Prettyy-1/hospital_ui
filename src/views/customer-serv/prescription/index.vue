@@ -87,23 +87,19 @@
 
     <el-table v-loading="loading" :data="prescriptionList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="处方id;" align="center" prop="prescriptionId" v-if="true"/>
-      <el-table-column label="病人id;" align="center" prop="patientId" />
+      <el-table-column label="处方id" align="center" prop="prescriptionId" v-if="true"/>
       <el-table-column label="病人姓名" align="center" prop="patientName" />
       <el-table-column label="挂号id" align="center" prop="registerId" />
-      <el-table-column label="病历id;" align="center" prop="recordId" />
-      <el-table-column label="科室id;" align="center" prop="depId" />
       <el-table-column label="科室名称" align="center" prop="depName" />
-      <el-table-column label="日期;" align="center" prop="prescriptionDate" width="180">
+      <el-table-column label="日期" align="center" prop="prescriptionDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.prescriptionDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="医生id;" align="center" prop="userId" />
       <el-table-column label="医生姓名" align="center" prop="userName" />
-      <el-table-column label="药品及用量;" align="center" prop="rpMedicine" />
+      <el-table-column label="药品及用量" align="center" prop="rpMedicine" />
       <el-table-column label="检查项目" align="center" prop="rpInspect" />
-      <el-table-column label="临床诊断;" align="center" prop="diagnosis" />
+      <el-table-column label="临床诊断" align="center" prop="diagnosis" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -136,25 +132,19 @@
     <!-- 添加或修改处方对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="病人id;" prop="patientId">
-          <el-input v-model="form.patientId" placeholder="请输入病人id;" />
-        </el-form-item>
         <el-form-item label="病人姓名" prop="patientName">
           <el-input v-model="form.patientName" placeholder="请输入病人姓名" />
         </el-form-item>
         <el-form-item label="挂号id" prop="registerId">
           <el-input v-model="form.registerId" placeholder="请输入挂号id" />
         </el-form-item>
-        <el-form-item label="病历id;" prop="recordId">
+        <el-form-item label="病历id" prop="recordId">
           <el-input v-model="form.recordId" placeholder="请输入病历id;" />
-        </el-form-item>
-        <el-form-item label="科室id;" prop="depId">
-          <el-input v-model="form.depId" placeholder="请输入科室id;" />
         </el-form-item>
         <el-form-item label="科室名称" prop="depName">
           <el-input v-model="form.depName" placeholder="请输入科室名称" />
         </el-form-item>
-        <el-form-item label="日期;" prop="prescriptionDate">
+        <el-form-item label="日期" prop="prescriptionDate">
           <el-date-picker clearable
             v-model="form.prescriptionDate"
             type="datetime"
@@ -162,19 +152,16 @@
             placeholder="请选择日期;">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="医生id;" prop="userId">
-          <el-input v-model="form.userId" placeholder="请输入医生id;" />
-        </el-form-item>
         <el-form-item label="医生姓名" prop="userName">
           <el-input v-model="form.userName" placeholder="请输入医生姓名" />
         </el-form-item>
-        <el-form-item label="药品及用量;" prop="rpMedicine">
+        <el-form-item label="药品及用量" prop="rpMedicine">
           <el-input v-model="form.rpMedicine" placeholder="请输入药品及用量;" />
         </el-form-item>
         <el-form-item label="检查项目" prop="rpInspect">
           <el-input v-model="form.rpInspect" placeholder="请输入检查项目" />
         </el-form-item>
-        <el-form-item label="临床诊断;" prop="diagnosis">
+        <el-form-item label="临床诊断" prop="diagnosis">
           <el-input v-model="form.diagnosis" placeholder="请输入临床诊断;" />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
