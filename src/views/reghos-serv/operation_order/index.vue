@@ -1,6 +1,13 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form
+      :model="queryParams"
+      ref="queryForm"
+      size="small"
+      :inline="true"
+      v-show="showSearch"
+      label-width="68px"
+    >
       <el-form-item label="主刀医生" prop="userName">
         <el-input
           v-model="queryParams.userName"
@@ -10,12 +17,13 @@
         />
       </el-form-item>
       <el-form-item label="手术时间" prop="ooDate">
-        <el-date-picker clearable
+        <el-date-picker
+          clearable
           v-model="queryParams.ooDate"
           type="date"
           value-format="yyyy-MM-dd"
-          placeholder="请选择手术订单时间">
-        </el-date-picker>
+          placeholder="请选择手术订单时间"
+        ></el-date-picker>
       </el-form-item>
       <el-form-item label="挂号id" prop="registerId">
         <el-input
@@ -85,13 +93,15 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="operation_orderList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="手术订单id" align="center" prop="ooId" v-if="true"/>
-      <el-table-column label="手术项目id" align="center" prop="operationId" />
-      <el-table-column label="主刀医生" align="center" prop="userId" />
-      <el-table-column label="主刀医生姓名" align="center" prop="userName" />
-      <el-table-column label="手术价格" align="center" prop="operationPrice" />
+    <el-table
+      v-loading="loading"
+      :data="operation_orderList"
+      @selection-change="handleSelectionChange"
+    >
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="手术项目id" align="center" prop="operationId"/>
+      <el-table-column label="主刀医生" align="center" prop="userName"/>
+      <el-table-column label="手术价格" align="center" prop="operationPrice"/>
       <el-table-column label="手术订单时间" align="center" prop="ooDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.ooDate, '{y}-{m}-{d}') }}</span>
@@ -102,10 +112,10 @@
           <span>{{ parseTime(scope.row.operationDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="家属是否已签字：是/否" align="center" prop="opertationConfirm" />
-      <el-table-column label="挂号id" align="center" prop="registerId" />
-      <el-table-column label="住院id" align="center" prop="enterId" />
-      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="家属是否已签字：是/否" align="center" prop="opertationConfirm"/>
+      <el-table-column label="挂号id" align="center" prop="registerId"/>
+      <el-table-column label="住院id" align="center" prop="enterId"/>
+      <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -137,45 +147,52 @@
     <!-- 添加或修改手术订单对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="手术项目id" prop="operationId">
-          <el-input v-model="form.operationId" placeholder="请输入手术项目id" />
+        <el-form-item label="手术id" prop="operationId">
+          <el-input v-model="form.operationId" placeholder="请输入手术项目id"/>
         </el-form-item>
-        <el-form-item label="主刀医生" prop="userId">
-          <el-input v-model="form.userId" placeholder="请输入主刀医生" />
-        </el-form-item>
-        <el-form-item label="主刀医生姓名" prop="userName">
-          <el-input v-model="form.userName" placeholder="请输入主刀医生姓名" />
+        <el-form-item label="医生姓名" prop="userName">
+          <!-- <el-input v-model="form.userName" placeholder="请选择主刀医生姓名" /> -->
+          <el-select v-model="form.userId" placeholder="请选择主刀医生姓名" style="width: 100%;">
+            <el-option
+              v-for="userName in userNameList"
+              :key="userName.userId"
+              :label="userName.nickName"
+              :value="userName.userId"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="手术价格" prop="operationPrice">
-          <el-input v-model="form.operationPrice" placeholder="请输入手术价格" />
+          <el-input v-model="form.operationPrice" placeholder="请输入手术价格"/>
         </el-form-item>
-        <el-form-item label="手术订单时间" prop="ooDate">
-          <el-date-picker clearable
+        <el-form-item label="订单时间" prop="ooDate">
+          <el-date-picker
+            clearable
             v-model="form.ooDate"
             type="datetime"
             value-format="yyyy-MM-dd HH:mm:ss"
-            placeholder="请选择手术订单时间">
-          </el-date-picker>
+            placeholder="请选择手术订单时间"
+          ></el-date-picker>
         </el-form-item>
         <el-form-item label="手术时间" prop="operationDate">
-          <el-date-picker clearable
+          <el-date-picker
+            clearable
             v-model="form.operationDate"
             type="datetime"
             value-format="yyyy-MM-dd HH:mm:ss"
-            placeholder="请选择手术时间">
-          </el-date-picker>
+            placeholder="请选择手术时间"
+          ></el-date-picker>
         </el-form-item>
-        <el-form-item label="家属是否已签字：是/否" prop="opertationConfirm">
-          <el-input v-model="form.opertationConfirm" placeholder="请输入家属是否已签字：是/否" />
+        <el-form-item label="是否签字" prop="opertationConfirm">
+          <el-input v-model="form.opertationConfirm" placeholder="请输入家属是否已签字：是/否"/>
         </el-form-item>
         <el-form-item label="挂号id" prop="registerId">
-          <el-input v-model="form.registerId" placeholder="请输入挂号id" />
+          <el-input v-model="form.registerId" placeholder="请输入挂号id"/>
         </el-form-item>
         <el-form-item label="住院id" prop="enterId">
-          <el-input v-model="form.enterId" placeholder="请输入住院id" />
+          <el-input v-model="form.enterId" placeholder="请输入住院id"/>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -187,8 +204,15 @@
 </template>
 
 <script>
-import { listOperation_order, getOperation_order, delOperation_order, addOperation_order, updateOperation_order } from "@/api/reghos-serv/operation_order";
-
+import {
+  getUserNameList,
+  listOperation_order,
+  getOperation_order,
+  delOperation_order,
+  addOperation_order,
+  updateOperation_order
+} from "@/api/reghos-serv/operation_order";
+import { getUser } from "@/api/system/user";
 export default {
   name: "Operation_order",
   data() {
@@ -220,15 +244,14 @@ export default {
         userName: undefined,
         ooDate: undefined,
         registerId: undefined,
-        enterId: undefined,
+        enterId: undefined
       },
+      userNameList: [],
       // 表单参数
       form: {},
       // 表单校验
       rules: {
-        remark: [
-          { required: true, message: "备注不能为空", trigger: "blur" }
-        ]
+        remark: [{ required: true, message: "备注不能为空", trigger: "blur" }]
       }
     };
   },
@@ -283,13 +306,16 @@ export default {
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.ooId)
-      this.single = selection.length!==1
-      this.multiple = !selection.length
+      this.ids = selection.map(item => item.ooId);
+      this.single = selection.length !== 1;
+      this.multiple = !selection.length;
     },
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
+      getUserNameList().then(response => {
+        this.userNameList = response.data;
+      });
       this.open = true;
       this.title = "添加手术订单";
     },
@@ -297,7 +323,10 @@ export default {
     handleUpdate(row) {
       this.loading = true;
       this.reset();
-      const ooId = row.ooId || this.ids
+      getUserNameList().then(response => {
+        this.userNameList = response.data;
+      });
+      const ooId = row.ooId || this.ids;
       getOperation_order(ooId).then(response => {
         this.loading = false;
         this.form = response.data;
@@ -311,21 +340,28 @@ export default {
         if (valid) {
           this.buttonLoading = true;
           if (this.form.ooId != null) {
-            updateOperation_order(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            }).finally(() => {
-              this.buttonLoading = false;
+            getUser(this.form.userId).then(response => {
+              this.form.userName = response.data.user.nickName;
+              updateOperation_order(this.form)
+                .then(response => {
+                  this.$modal.msgSuccess("修改成功");
+                  this.open = false;
+                  this.getList();
+                })
+                .finally(() => {
+                  this.buttonLoading = false;
+                });
             });
           } else {
-            addOperation_order(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
-            }).finally(() => {
-              this.buttonLoading = false;
-            });
+            addOperation_order(this.form)
+              .then(response => {
+                this.$modal.msgSuccess("新增成功");
+                this.open = false;
+                this.getList();
+              })
+              .finally(() => {
+                this.buttonLoading = false;
+              });
           }
         }
       });
@@ -333,22 +369,30 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ooIds = row.ooId || this.ids;
-      this.$modal.confirm('是否确认删除手术订单编号为"' + ooIds + '"的数据项？').then(() => {
-        this.loading = true;
-        return delOperation_order(ooIds);
-      }).then(() => {
-        this.loading = false;
-        this.getList();
-        this.$modal.msgSuccess("删除成功");
-      }).finally(() => {
-        this.loading = false;
-      });
+      this.$modal
+        .confirm('是否确认删除手术订单编号为"' + ooIds + '"的数据项？')
+        .then(() => {
+          this.loading = true;
+          return delOperation_order(ooIds);
+        })
+        .then(() => {
+          this.loading = false;
+          this.getList();
+          this.$modal.msgSuccess("删除成功");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('reghos-serv/operation_order/export', {
-        ...this.queryParams
-      }, `operation_order_${new Date().getTime()}.xlsx`)
+      this.download(
+        "reghos-serv/operation_order/export",
+        {
+          ...this.queryParams
+        },
+        `operation_order_${new Date().getTime()}.xlsx`
+      );
     }
   }
 };

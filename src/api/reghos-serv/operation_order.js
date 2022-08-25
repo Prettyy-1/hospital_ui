@@ -39,6 +39,14 @@ export function updateOperation_order(data) {
 export function delOperation_order(ooId) {
   return request({
     url: '/reghos-serv/operation_order/' + ooId,
-    method: 'delete'
+    method: 'get',
+  })
+}
+
+// 查询用户姓名
+export function getUserNameList() {
+  return request({
+    url: '/reghos-serv/operation_order/UserNamelist',
+    method: 'get',
   })
 }

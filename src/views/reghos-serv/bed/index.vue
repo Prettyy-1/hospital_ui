@@ -75,10 +75,11 @@
       <el-table-column label="床位编号" align="center" prop="bedNum" />
       <el-table-column label="科室id" align="center" prop="depId" />
       <el-table-column label="床位状态" align="center" prop="bedState">
-        <template slot-scope="bedState">
-          <span v-if="+bedState === 0">无人</span>
-          <span v-else-if="+bedState === 1">有人</span>
-        </template>
+          <template slot-scope="bedList">
+            <p v-if="bedList.row.bedState == '0'"><el-button type="success" size="mini" circle>可使用</el-button></p>
+            <p v-if="bedList.row.bedState == '1'"> <el-button type="warning" size="mini" circle>使用中</el-button></p>
+          </template>
+
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
