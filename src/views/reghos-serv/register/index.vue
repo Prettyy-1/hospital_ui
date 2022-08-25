@@ -162,9 +162,6 @@
         <el-form-item label="用户id" prop="patientId">
           <el-input v-model="form.patientId" placeholder="请输入用户id" />
         </el-form-item>
-        <el-form-item label="医生姓名" prop="userName">
-          <el-input v-model="form.userName" placeholder="请输入医生姓名" />
-        </el-form-item>
         <el-form-item label="挂号时间" prop="registerDate">
           <el-date-picker
             clearable
@@ -176,7 +173,17 @@
           </el-date-picker>
         </el-form-item>
         <el-form-item label="科室名称" prop="depName">
-          <el-input v-model="form.depName" placeholder="请输入科室名称" />
+           <el-select v-model="form.depName" placeholder="选择科室" clearable>
+          <el-option
+            v-for="dep in depList"
+            :key="dep.deptId"
+            :label="dep.deptName"
+            :value="dep.deptName"
+          />
+        </el-select>
+        </el-form-item>
+         <el-form-item label="医生姓名" prop="userName">
+          <el-input v-model="form.userName" placeholder="请输入医生姓名" />
         </el-form-item>
         <el-form-item label="挂号价格" prop="registerPrice">
           <el-input v-model="form.registerPrice" placeholder="请输入挂号价格" />
@@ -207,11 +214,14 @@ import {
   addRegister,
   updateRegister,
 } from "@/api/reghos-serv/register";
+import{ listDept } from "@/api/system/dept"
 
 export default {
   name: "Register",
   data() {
     return {
+      //下拉按钮科室
+      depList:{},
       // 按钮loading
       buttonLoading: false,
       // 遮罩层
@@ -251,8 +261,16 @@ export default {
   },
   created() {
     this.getList();
+    this.getDaptList();
   },
   methods: {
+    /**下拉框科室名称 */
+    getDaptList(){
+      this.loading = true;
+      listDept().then((res) => {
+        this.depList = res.data;  
+      });
+    },
     /** 查询挂号列表 */
     getList() {
       this.loading = true;
