@@ -54,17 +54,7 @@
   <el-row>
 
     <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['reghos-serv:register:add']"
-          >新增</el-button
-        >
-      </el-col>
+  
       <el-col :span="1.5">
         <el-button
           type="warning"
@@ -94,7 +84,7 @@
         prop="registerId"
         v-if="true"
       />
-      <el-table-column label="用户id" align="center" prop="patientId" />
+      <el-table-column label="用户名称" align="center" prop="patientName" />
       <el-table-column label="医生姓名" align="center" prop="userName" />
       <el-table-column
         label="挂号时间"
@@ -131,15 +121,7 @@
             v-hasPermi="['reghos-serv:register:edit']"
             >修改</el-button
           >
-          <el-button
-            size="small"
-            type="danger"
-            plain
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['reghos-serv:register:remove']"
-            >删除</el-button
-          >
+          
         </template>
       </el-table-column>
     </el-table>
@@ -220,6 +202,7 @@ export default {
   name: "Register",
   data() {
     return {
+      patientName:"",
       //下拉按钮科室
       depList:{},
       // 按钮loading
@@ -288,6 +271,7 @@ export default {
     // 表单重置
     reset() {
       this.form = {
+        patientName:undefined,
         registerId: undefined,
         patientId: undefined,
         userId: undefined,
