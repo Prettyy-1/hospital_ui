@@ -38,7 +38,7 @@ export function updateRecord(data) {
 // 删除病历
 export function delRecord(recordId) {
   return request({
-    url: '/customer-serv/record/' + recordId,
+    url: '/customer-  serv/record/' + recordId,
     method: 'delete'
   })
 }

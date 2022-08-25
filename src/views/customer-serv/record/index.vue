@@ -63,18 +63,16 @@
 
     <el-table v-loading="loading" :data="recordList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="病历id" align="center" prop="recordId" v-if="true"/>
-      <el-table-column label="病人id" align="center" prop="patientId" />
       <el-table-column label="病人姓名" align="center" prop="patientName" />
       <el-table-column label="病情描述" align="center" prop="recordDesc" />
       <el-table-column label="健康状况" align="center" prop="recordHealth" />
-      <el-table-column label="感染病史;感染病史(有/无，有就填备注)" align="center" prop="recordInfect" />
+      <el-table-column label="感染病史(有/无，有就填备注)" align="center" prop="recordInfect" />
       <el-table-column label="感染病史备注" align="center" prop="recordInfectDetails" />
-      <el-table-column label="过敏史;过敏史(有/无，有就填备注)" align="center" prop="recordAllergy" />
+      <el-table-column label="过敏史(有/无，有就填备注)" align="center" prop="recordAllergy" />
       <el-table-column label="过敏史备注" align="center" prop="recordAllergyDetails" />
-      <el-table-column label="遗传病史;遗传病史(有/无，有就填备注)" align="center" prop="recordInherit" />
+      <el-table-column label="遗传病史(有/无，有就填备注)" align="center" prop="recordInherit" />
       <el-table-column label="遗传病史备注" align="center" prop="recordInheritDetails" />
-      <el-table-column label="记录日期;最近一次记录日期" align="center" prop="recordDate" width="180">
+      <el-table-column label="最近一次记录日期" align="center" prop="recordDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.recordDate, '{y}-{m}-{d}') }}</span>
         </template>
@@ -109,11 +107,8 @@
     />
 
     <!-- 添加或修改病历对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="病人id" prop="patientId">
-          <el-input v-model="form.patientId" placeholder="请输入病人id" />
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="700px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="病人姓名" prop="patientName">
           <el-input v-model="form.patientName" placeholder="请输入病人姓名" />
         </el-form-item>
@@ -123,30 +118,30 @@
         <el-form-item label="健康状况" prop="recordHealth">
           <el-input v-model="form.recordHealth" placeholder="请输入健康状况" />
         </el-form-item>
-        <el-form-item label="感染病史;感染病史(有/无，有就填备注)" prop="recordInfect">
-          <el-input v-model="form.recordInfect" placeholder="请输入感染病史;感染病史(有/无，有就填备注)" />
+        <el-form-item label="感染病史(有/无，有就填备注)" prop="recordInfect">
+          <el-input v-model="form.recordInfect" placeholder="请输入感染病史(有/无，有就填备注)" />
         </el-form-item>
         <el-form-item label="感染病史备注" prop="recordInfectDetails">
           <el-input v-model="form.recordInfectDetails" placeholder="请输入感染病史备注" />
         </el-form-item>
-        <el-form-item label="过敏史;过敏史(有/无，有就填备注)" prop="recordAllergy">
-          <el-input v-model="form.recordAllergy" placeholder="请输入过敏史;过敏史(有/无，有就填备注)" />
+        <el-form-item label="过敏史(有/无，有就填备注)" prop="recordAllergy">
+          <el-input v-model="form.recordAllergy" placeholder="请输入过敏史(有/无，有就填备注)" />
         </el-form-item>
         <el-form-item label="过敏史备注" prop="recordAllergyDetails">
           <el-input v-model="form.recordAllergyDetails" placeholder="请输入过敏史备注" />
         </el-form-item>
-        <el-form-item label="遗传病史;遗传病史(有/无，有就填备注)" prop="recordInherit">
-          <el-input v-model="form.recordInherit" placeholder="请输入遗传病史;遗传病史(有/无，有就填备注)" />
+        <el-form-item label="遗传病史(有/无，有就填备注)" prop="recordInherit">
+          <el-input v-model="form.recordInherit" placeholder="请输入遗传病史(有/无，有就填备注)" />
         </el-form-item>
         <el-form-item label="遗传病史备注" prop="recordInheritDetails">
           <el-input v-model="form.recordInheritDetails" placeholder="请输入遗传病史备注" />
         </el-form-item>
-        <el-form-item label="记录日期;最近一次记录日期" prop="recordDate">
+        <el-form-item label="最近一次记录日期" prop="recordDate">
           <el-date-picker clearable
             v-model="form.recordDate"
             type="datetime"
             value-format="yyyy-MM-dd HH:mm:ss"
-            placeholder="请选择记录日期;最近一次记录日期">
+            placeholder="请选择记录日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
