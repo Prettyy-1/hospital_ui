@@ -67,30 +67,6 @@
       </el-col>
       <el-col :span="1.5">
         <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['reghos-serv:register:edit']"
-          >修改</el-button
-        >
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['reghos-serv:register:remove']"
-          >删除</el-button
-        >
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
           type="warning"
           plain
           icon="el-icon-download"
@@ -133,11 +109,12 @@
      
       <el-table-column label="科室名称" align="center" prop="depName" />
       <el-table-column label="挂号价格" align="center" prop="registerPrice" />
-      <el-table-column
-        label="是否完成0未完成，1已完成"
-        align="center"
-        prop="registerState"
-      />
+      <el-table-column label="挂号状态" align="center" prop="registerState" width="140">
+        <template slot-scope="scope">
+           <el-tag  type="success"   v-if="scope.row.registerState==1" aria-label="已结束">已结束</el-tag>
+          <el-tag  type="primary"    v-if="scope.row.registerState==0" aria-label="进行中">进行中</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column
         label="操作" width="210"
@@ -146,16 +123,18 @@
       >
         <template slot-scope="scope">
           <el-button
-            size="mini"
-            type="text"
+            size="small"
+            type="warning"
+            plain
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['reghos-serv:register:edit']"
             >修改</el-button
           >
           <el-button
-            size="mini"
-            type="text"
+            size="small"
+            type="danger"
+            plain
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['reghos-serv:register:remove']"
