@@ -1,5 +1,58 @@
 import request from '@/utils/request'
 
+
+// 查询挂号根据身份证
+export function doGuoHao(registerId) {
+  return request({
+    url: '/reghos-serv/register/doGuoHao',
+    method: 'get',
+    params: {
+      registerId: registerId
+    }
+  })
+}
+
+// 查询挂号根据身份证
+export function endReg(registerId) {
+  return request({
+    url: '/reghos-serv/register/endReg',
+    method: 'get',
+    params: {
+      registerId: registerId
+    }
+  })
+}
+
+// 查询挂号根据身份证
+export function getRegisterByCardId(cardId) {
+  return request({
+    url: '/reghos-serv/register/getRegisterByCardId',
+    method: 'get',
+    params: {
+      cardId: cardId
+    }
+  })
+}
+
+// 查询挂号列表根据当前医生
+export function queryRegisterListByUser(carId) {
+  return request({
+    url: '/reghos-serv/register/queryRegisterListByUser',
+    method: 'get',
+  })
+}
+
+// 查询挂号列表根据当前医生
+export function getRegisterById(registerId) {
+  return request({
+    url: '/reghos-serv/register/getRegisterById',
+    method: 'get',
+    params: {
+      registerId:registerId
+    }
+  })
+}
+
 // 查询挂号列表
 export function listRegister(query) {
   return request({

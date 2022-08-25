@@ -80,7 +80,7 @@
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="排班日期" prop="scheduleDate">
-          <el-date-picker clearable v-model="form.scheduleDate" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
+          <el-date-picker clearable v-model="form.scheduleDate" type="date" value-format="yyyy-MM-dd"
             placeholder="请选择排班日期">
           </el-date-picker>
         </el-form-item>
