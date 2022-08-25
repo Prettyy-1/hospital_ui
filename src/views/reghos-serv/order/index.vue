@@ -64,7 +64,7 @@
     <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="药品订单id" align="center" prop="moId" v-if="true"/>
-      <el-table-column label="药品id" align="center" prop="medicineId" />
+      <el-table-column label="药品名称" align="center" prop="medicineName" />
       <el-table-column label="药品数量" align="center" prop="medicineNum" />
       <el-table-column label="药品单价" align="center" prop="medicinePrice" />
       <el-table-column label="订单总价" align="center" prop="moTotalPrice" />
