@@ -1,6 +1,5 @@
 <template>
   <div>
-    atao挂号
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="true" label-width="68px">
       <el-form-item label="科室" prop="depId">
         <el-select v-model="queryParams.depId" placeholder="请选择科室">

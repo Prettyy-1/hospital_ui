@@ -4,7 +4,6 @@
     <el-row :gutter="20" style="width: 99%; margin: auto;">
       <el-col :span="15">
         <div class="grid-content bg-purple">
-          医生看病 <br>
           <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="true" label-width="68px">
             <el-form-item label="挂号编号" prop="registerId">
               <el-input v-model="registerId" placeholder="请输入挂号编号" clearable />
@@ -218,6 +217,7 @@ export default {
       addPrescription(this.prescription).then((result) => {
         if (result.code == 200) {
           this.$message.success("开处方成功");
+          this.chufangDialogFormVisible = false;
         }
       });
     },

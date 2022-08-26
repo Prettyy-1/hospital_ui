@@ -1,7 +1,5 @@
 <template>
   <div>
-    分配床位
-    <br>
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="true" label-width="68px">
       <!-- <el-form-item label="挂号编号" prop="registerId">
         <el-input v-model="registerId" placeholder="请输入挂号编号" clearable />
