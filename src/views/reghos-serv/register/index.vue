@@ -114,12 +114,12 @@
         <template slot-scope="scope">
           <el-button
             size="small"
-            type="warning"
+            type="danger"
             plain
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['reghos-serv:register:edit']"
-            >修改</el-button
+            icon="el-icon-delete"
+            @click="handleDelete(scope.row)"
+            v-hasPermi="['reghos-serv:register:remove']"
+            >删除</el-button
           >
           
         </template>
