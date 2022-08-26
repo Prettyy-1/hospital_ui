@@ -98,16 +98,20 @@
           <el-radio v-model="record.recordHealth" label="亚健康">亚健康</el-radio>
           <el-radio v-model="record.recordHealth" label="较差">较差</el-radio>
         </el-form-item>
-        <!-- <el-form-item label="诊断意见" prop="diagnosis">
-          <el-input v-model="prescription.diagnosis" type="textarea" placeholder="请输入内容" />
+        <el-form-item label="遗传病史" prop="recordInherit">
+          <el-radio v-model="record.recordInherit" label="无">无</el-radio>
+          <el-radio v-model="record.recordInherit" label="有">有</el-radio>
+        </el-form-item>
+        <el-form-item label="遗传病详情" prop="recordInheritDetails" v-show="record.recordInherit == '有'">
+          <el-input v-model="record.recordInheritDetails" type="textarea" placeholder="请输入内容" />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="prescription.remark" type="textarea" placeholder="请输入内容" />
-        </el-form-item> -->
+          <el-input v-model="record.remark" type="textarea" placeholder="请输入内容" />
+        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button @click="recordDialogFormVisible = false">取 消</el-button>
-        <el-button type="primary" @click="insertPrescription()">确 定</el-button>
+        <el-button type="primary" @click="insertRecord()">确 定</el-button>
       </div>
     </el-dialog>
   </div>
@@ -116,11 +120,12 @@
 <script>
 import { getRegisterByCardId, queryRegisterListByUser, getRegisterById, endReg, doGuoHao } from '@/api/reghos-serv/register';
 import { addPrescription } from '@/api/customer-serv/prescription';
-import { goZhuYuan } from '@/api/customer-serv/enter';
+import { goZhuYuan, addRecord } from '@/api/customer-serv/enter';
 
 export default {
   data() {
     return {
+      inheritFlag: false,
       registerList: [],
       recordDialogFormVisible: false,
       chufangDialogFormVisible: false,
@@ -151,7 +156,7 @@ export default {
         recordInfectDetails: "",
         recordAllergy: "",
         recordAllergyDetails: "",
-        recordInherit: "",
+        recordInherit: "无",
         recordInheritDetails: "",
         recordDate: "",
         remark: ""
@@ -245,6 +250,12 @@ export default {
         if (result.message == "ok") {
           this.$message.success("住院单已生成");
         }
+      });
+    },
+    insertRecord() {
+      addRecord(this.record).then((result) => {
+        this.$message.success("病历档案建立成功");
+        this.recordDialogFormVisible = false;
       });
     }
   },
