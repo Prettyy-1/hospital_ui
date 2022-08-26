@@ -1,99 +1,235 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item prop="moId">
-        <el-input
-          v-model="queryParams.moId"
-          placeholder="请输入药品订单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
 
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['reghos-serv:order:add']"
-        >新增</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['reghos-serv:order:edit']"
-        >修改</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['reghos-serv:order:remove']"
-        >删除</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['reghos-serv:order:export']"
-        >导出</el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
+    <el-card>
 
-    <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="药品订单id" align="center" prop="moId" v-if="true"/>
-      <el-table-column label="药品id" align="center" prop="medicineId" />
-      <el-table-column label="药品数量" align="center" prop="medicineNum" />
-      <el-table-column label="药品单价" align="center" prop="medicinePrice" />
-      <el-table-column label="订单总价" align="center" prop="moTotalPrice" />
-      <el-table-column label="订单时间" align="center" prop="moDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.moDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="处方id" align="center" prop="prescriptionId" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
+      <el-form :model="regParams" size="small" :inline="true"  label-width="90px">
+        <el-form-item label="挂号id：" prop="registerId">
+          <el-input
+            v-model="regParams.registerId"
+            placeholder="请输入挂号id"
+            clearable
+            @keyup.enter.native="regQuery"
+          />
+        </el-form-item>
+
+        <el-form-item label="病人姓名：" prop="patientName">
+          <el-input
+            v-model="regParams.patientName"
+            placeholder="请输入病人姓名"
+            
+            clearable
+            @keyup.enter.native="regQuery"
+          />
+        </el-form-item>
+          <!-- @keyup.enter.native 回车自动调用方法 -->
+
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="regQuery">搜索</el-button>
+        </el-form-item>
+
+        <el-table v-loading="presLoading" :data="prescriptionList">
+          <el-table-column label="处方id" align="center" prop="prescriptionId" width="70"/>
+          <el-table-column label="挂号id" align="center" prop="registerId" width="70"/>
+          <el-table-column label="病人姓名" align="center" prop="patientName" width="100"/>
+          <el-table-column label="科室名称" align="center" prop="depName" width="100"/>
+          <el-table-column label="日期" align="center" prop="prescriptionDate" width="100">
+            <template slot-scope="scope">
+              <span>{{ parseTime(scope.row.prescriptionDate, '{y}-{m}-{d}') }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="医生姓名" align="center" prop="userName" width="100"/>
+          <el-table-column label="药品及用量" align="center" prop="rpMedicine" />
+          <el-table-column label="检查项目" align="center" prop="rpInspect" />
+          <el-table-column label="临床诊断" align="center" prop="diagnosis" />
+          <el-table-column label="备注" align="center" prop="remark" />
+          
+        </el-table>
+
+      </el-form>
+    
+    </el-card><br>
+
+    <el-card>
+          <el-form :model="medNameParams" size="small" :inline="true"  label-width="68px">
+            <el-form-item label="药名:" prop="medicineName">
+              <el-input
+                v-model="medNameParams.medicineName"
+                placeholder="请输入药品名"
+                clearable
+                @keyup.enter.native="medNameQuery"
+              />
+            </el-form-item>
+
+            <el-form-item>
+              <el-button type="primary" icon="el-icon-search" size="mini" @click="medNameQuery">搜索</el-button>
+            </el-form-item>
+
+            
+
+            <el-table v-loading="medLoading" :data="medicineList">
+              <el-table-column label="药品id" align="center" prop="medicineId" v-if="true"/>
+              <el-table-column label="药品名" align="center" prop="medicineName" />
+              <el-table-column label="药品单价" align="center" prop="medicinePrice" />
+              <el-table-column label="药品库存" align="center" prop="medicineStock" />
+              <el-table-column label="注意事项" align="center" prop="medicineDetails" />
+              <el-table-column label="购药数量" align="center" class-name="small-padding fixed-width"> 
+                <template slot-scope="scope">
+                  <el-input
+                    v-model="scope.row.medicineNum"
+                    placeholder="请输入购药数量"
+                    clearable
+                    style="width:180px;"
+                  />
+                </template>
+              </el-table-column>
+              <el-table-column
+                fixed="right"
+                label="操作"
+                width="120">
+                <template slot-scope="scope">
+                  <el-button
+                    @click.native.prevent="deleteRow(scope.$index, medicineList)"
+                    type="text"
+                    size="small">
+                    移除
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table><br>
+
+            <el-form-item label="处方id：" prop="prescriptionId">
+              <el-input
+                v-model="orderParams.prescriptionId"
+                placeholder="请输入处方id"
+                clearable
+              />
+            </el-form-item>
+     
+
+            <el-form-item>
+              <el-button type="primary" icon="el-icon-search" size="mini" @click="buyMed">购药</el-button>
+            </el-form-item>
+
+          </el-form>
+
+
+
+
+
+    </el-card><br>
+
+
+
+
+
+
+    <el-card>
+      <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+        <el-form-item prop="moId">
+          <el-input
+            v-model="queryParams.moId"
+            placeholder="请输入药品订单id"
+            clearable
+            @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
+
+      <el-row :gutter="10" class="mb8">
+        <el-col :span="1.5">
           <el-button
+            type="primary"
+            plain
+            icon="el-icon-plus"
             size="mini"
-            type="text"
+            @click="handleAdd"
+            v-hasPermi="['reghos-serv:order:add']"
+          >新增</el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button
+            type="success"
+            plain
             icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['reghos-serv:order:edit']"
-          >详情</el-button>
-          <el-button
             size="mini"
-            type="text"
+            :disabled="single"
+            @click="handleUpdate"
+            v-hasPermi="['reghos-serv:order:edit']"
+          >修改</el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button
+            type="danger"
+            plain
             icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
+            size="mini"
+            :disabled="multiple"
+            @click="handleDelete"
             v-hasPermi="['reghos-serv:order:remove']"
           >删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button
+            type="warning"
+            plain
+            icon="el-icon-download"
+            size="mini"
+            @click="handleExport"
+            v-hasPermi="['reghos-serv:order:export']"
+          >导出</el-button>
+        </el-col>
+        <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      </el-row>
+
+      <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column label="药品订单id" align="center" prop="moId" v-if="true"/>
+        <el-table-column label="药品id" align="center" prop="medicineId" />
+        <el-table-column label="药品数量" align="center" prop="medicineNum" />
+        <el-table-column label="药品单价" align="center" prop="medicinePrice" />
+        <el-table-column label="订单总价" align="center" prop="moTotalPrice" />
+        <el-table-column label="订单时间" align="center" prop="moDate" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.moDate, '{y}-{m}-{d}') }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="备注" align="center" prop="remark" />
+        <el-table-column label="处方id" align="center" prop="prescriptionId" />
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+          <template slot-scope="scope">
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-edit"
+              @click="handleUpdate(scope.row)"
+              v-hasPermi="['reghos-serv:order:edit']"
+            >详情</el-button>
+            <el-button
+              size="mini"
+              type="text"
+              icon="el-icon-delete"
+              @click="handleDelete(scope.row)"
+              v-hasPermi="['reghos-serv:order:remove']"
+            >删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-card><br>
+
+
+
+
+    
+
+
+
+
+
 
     <pagination
       v-show="total>0"
@@ -167,7 +303,7 @@
 </template>
 
 <script>
-import { listOrder, getOrder, delOrder, addOrder, updateOrder ,queryPrescription} from "@/api/reghos-serv/order";
+import { listOrder, getOrder, delOrder, addOrder, updateOrder ,queryPrescription, getPres ,getMedicines,buyMed} from "@/api/reghos-serv/order";
 
 export default {
   name: "Order",
@@ -177,6 +313,8 @@ export default {
       buttonLoading: false,
       // 遮罩层
       loading: true,
+      presLoading:false,
+      medLoading:false,
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -208,7 +346,17 @@ export default {
       form: {},
       // 表单校验
       rules: {
-      }
+      },
+      regParams:{
+        registerId:"",
+        patientName:"",
+      },
+      medNameParams:{
+        medicineName:"",
+      },
+      medicineList: [],
+      prescriptionList: [],
+      orderParams:[]
     };
   },
   created() {
@@ -337,6 +485,56 @@ export default {
       this.download('reghos-serv/order/export', {
         ...this.queryParams
       }, `order_${new Date().getTime()}.xlsx`)
+    },
+    regQuery(){
+      this.presLoading = true;
+      getPres(this.regParams.registerId,this.regParams.patientName).then(response => {
+        console.log(response);
+        this.prescriptionList = response.data.prescriptionList;
+        
+      }).finally(() => {
+        this.presLoading = false;
+        this.regParams.registerId = "";
+        this.regParams.patientName = ""; 
+      });
+    },
+    medNameQuery(){
+      this.medLoading = true;
+      getMedicines(this.medNameParams.medicineName).then(response => {
+        if(this.medicineList.length == 0){
+          response.data.medicineList.forEach((value , index) => {
+            value['medicineNum'] = "";
+          })
+          console.log(response.data.medicineList);
+          this.medicineList = response.data.medicineList;
+        }else{
+          this.medicineList = this.medicineList.concat(response.data.medicineList);          
+        }
+          
+      }).finally(() => {
+        this.medLoading = false;
+        this.medNameParams.medicineName = "";
+      });
+    },
+    buyMed(){     
+      if(this.orderParams.prescriptionId == null){
+        this.$message.error("请输入处方号！");
+        return;
+      }
+      console.log(this.medicineList);
+      this.medLoading = true;
+      buyMed(this.medicineList,this.orderParams.prescriptionId).then(response => {
+        this.medicineList = [];
+        this.orderParams.prescriptionId = "";
+        this.getList();
+          
+      }).finally(() => {
+        this.medLoading = false;
+        this.$message.success("购药成功！");
+      });
+    },
+    deleteRow(index, rows) {
+      rows.splice(index, 1);
     }
   }
 };
