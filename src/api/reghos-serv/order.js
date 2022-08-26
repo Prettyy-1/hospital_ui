@@ -58,3 +58,31 @@ export function delOrder(moId) {
     method: 'delete'
   })
 }
+
+// 条件查询处方
+export function getPres(registerId,patientName) {
+  return request({
+    url: '/reghos-serv/medicine_order/getPres?registerId='+registerId+"&patientName="+patientName,
+    method: 'get'
+  })
+}
+
+// 模糊查询药品
+export function getMedicines(name) {
+  return request({
+    url: '/reghos-serv/medicine_order/medicines/' + name,
+    method: 'get'
+  })
+}
+
+// 买药
+export function buyMed(list,id) {
+  return request({
+    url: '/reghos-serv/medicine_order/buyMed?id='+id,
+    method: 'post',
+    data:{
+      list:list
+    }
+    
+  })
+}
