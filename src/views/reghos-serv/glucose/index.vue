@@ -105,24 +105,33 @@
         <!-- <el-form-item label="病人id" prop="patientId">
           <el-input v-model="form.patientId" placeholder="请输入病人id" />
         </el-form-item> -->
+        <el-form-item label="挂号id" prop="registerId">
+          <el-select v-model="form.registerId" @change="registerName(form.registerId)" placeholder="选择挂号id" style="width: 100%;">
+            <el-option
+              v-for="register in registerList"
+              :key="register.registerId"
+              :label="register.registerId"
+              :value="register.registerId"
+            />
+          </el-select>
+
+        </el-form-item>
         <el-form-item label="病人姓名" prop="patientName">
           <el-input v-model="form.patientName" placeholder="请输入病人姓名" />
-        </el-form-item>
-        <el-form-item label="挂号id" prop="registerId">
-          <el-input v-model="form.registerId" placeholder="请输入挂号id" />
+
         </el-form-item>
         <el-form-item label="葡萄糖" prop="GLU">
           <el-input v-model="form.GLU" placeholder="请输入葡萄糖" />
         </el-form-item>
-        <el-form-item label="葡萄糖参考范围" prop="gluReference">
+        <!-- <el-form-item label="葡萄糖参考范围" prop="gluReference">
           <el-input v-model="form.gluReference" placeholder="请输入葡萄糖参考范围" />
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="酸碱度" prop="PH">
           <el-input v-model="form.PH" placeholder="请输入酸碱度" />
         </el-form-item>
-        <el-form-item label="酸碱度参考范围" prop="phReference">
+        <!-- <el-form-item label="酸碱度参考范围" prop="phReference">
           <el-input v-model="form.phReference" placeholder="请输入酸碱度参考范围" />
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
@@ -137,7 +146,7 @@
 
 <script>
 import { listGlucose, getGlucose, delGlucose, addGlucose, updateGlucose } from "@/api/reghos-serv/glucose";
-
+import { listRegister, getRegister } from "@/api/reghos-serv/register";
 export default {
   name: "Glucose",
   data() {
@@ -168,10 +177,10 @@ export default {
         pageSize: 10,
         patientName: undefined,
       },
+      registerList:[],
       // 表单参数
       form: {
-        GLU:"111",
-        PH:"111",
+
         patientId:1
       },
       // 表单校验
@@ -183,6 +192,11 @@ export default {
     this.getList();
   },
   methods: {
+    registerName(registerId) {
+        getRegister(registerId).then(response => {
+
+        });
+    },
     /** 查询血糖结果列表 */
     getList() {
       this.loading = true;
@@ -235,6 +249,9 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
+      listRegister().then(response => {
+          this.registerList = response.rows;
+      });
       this.open = true;
       this.title = "添加血糖结果";
     },
