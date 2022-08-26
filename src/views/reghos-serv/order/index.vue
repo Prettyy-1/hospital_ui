@@ -141,7 +141,7 @@
       </el-form>
 
       <el-row :gutter="10" class="mb8">
-        <el-col :span="1.5">
+        <!-- <el-col :span="1.5">
           <el-button
             type="primary"
             plain
@@ -150,8 +150,8 @@
             @click="handleAdd"
             v-hasPermi="['reghos-serv:order:add']"
           >新增</el-button>
-        </el-col>
-        <el-col :span="1.5">
+        </el-col> -->
+        <!-- <el-col :span="1.5">
           <el-button
             type="success"
             plain
@@ -161,7 +161,7 @@
             @click="handleUpdate"
             v-hasPermi="['reghos-serv:order:edit']"
           >修改</el-button>
-        </el-col>
+        </el-col> -->
         <el-col :span="1.5">
           <el-button
             type="danger"
@@ -499,6 +499,10 @@ export default {
       });
     },
     medNameQuery(){
+      if(this.medNameParams.medicineName == null || this.medNameParams.medicineName == ""){
+        this.$message.error("请输入查询药品的名称！");
+        return;
+      }
       this.medLoading = true;
       getMedicines(this.medNameParams.medicineName).then(response => {
         if(this.medicineList.length == 0){
