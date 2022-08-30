@@ -1,5 +1,13 @@
 import request from '@/utils/request'
 
+// 出院方法
+export function goChuYuan(enter) {
+  return request({
+    url: '/customer-serv/enter/goChuYuan',
+    method: 'post',
+    data: enter
+  })
+}
 
 // 住院方法
 export function goZhuYuan(registerId) {

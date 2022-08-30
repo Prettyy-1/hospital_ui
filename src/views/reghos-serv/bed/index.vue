@@ -1,21 +1,20 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="床位编号" prop="bedNum">
-        <el-input
-          v-model="queryParams.bedNum"
-          placeholder="请输入床位编号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="科室" prop="depId">
+        <el-select v-model="queryParams.depId" placeholder="请选择科室">
+          <el-option v-for="item in depList" :key="item.deptId" :label="item.deptName" :value="item.deptId"></el-option>
+        </el-select>
       </el-form-item>
+      <!-- <el-form-item label="床位编号" prop="bedNum">
+        <el-input v-model="queryParams.bedNum" placeholder="请输入床位编号" clearable @keyup.enter.native="handleQuery" />
+      </el-form-item> -->
       <el-form-item label="床位状态" prop="bedState">
-        <el-input
-          v-model="queryParams.bedState"
-          placeholder="请输入床位状态"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <!-- <el-input v-model="queryParams.bedState" placeholder="请输入床位状态" clearable @keyup.enter.native="handleQuery" /> -->
+        <el-select v-model="queryParams.bedState" placeholder="请选择床位状态">
+          <el-option value="0" label="可使用"></el-option>
+          <el-option value="1" label="使用中"></el-option>
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -25,103 +24,71 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['reghos-serv:bed:add']"
-        >新增</el-button>
+        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd"
+          v-hasPermi="['reghos-serv:bed:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['reghos-serv:bed:edit']"
-        >修改</el-button>
+        <el-button type="success" plain icon="el-icon-edit" size="mini" :disabled="single" @click="handleUpdate"
+          v-hasPermi="['reghos-serv:bed:edit']">修改</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['reghos-serv:bed:remove']"
-        >删除</el-button>
+        <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete"
+          v-hasPermi="['reghos-serv:bed:remove']">删除</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['reghos-serv:bed:export']"
-        >导出</el-button>
+        <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport"
+          v-hasPermi="['reghos-serv:bed:export']">导出</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="bedList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="床位id" align="center" prop="bedId" v-if="true"/>
+      <el-table-column label="科室" align="center" prop="depName" />
+      <!-- <el-table-column label="床位id" align="center" prop="bedId" v-if="true"/> -->
       <el-table-column label="床位编号" align="center" prop="bedNum" />
-      <el-table-column label="科室id" align="center" prop="depId" />
       <el-table-column label="床位状态" align="center" prop="bedState">
-          <template slot-scope="bedList">
-            <p v-if="bedList.row.bedState == '0'"><el-button type="success" size="mini" circle>可使用</el-button></p>
-            <p v-if="bedList.row.bedState == '1'"> <el-button type="warning" size="mini" circle>使用中</el-button></p>
-          </template>
+        <template slot-scope="bedList">
+          <p v-if="bedList.row.bedState == '0'">
+            <el-button type="success" size="mini" circle>可使用</el-button>
+          </p>
+          <p v-if="bedList.row.bedState == '1'">
+            <el-button type="warning" size="mini" circle>使用中</el-button>
+          </p>
+        </template>
 
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['reghos-serv:bed:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['reghos-serv:bed:remove']"
-          >删除</el-button>
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
+            v-hasPermi="['reghos-serv:bed:edit']">修改</el-button>
+          <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
+            v-hasPermi="['reghos-serv:bed:remove']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+      @pagination="getList" />
 
     <!-- 添加或修改病床床位对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="科室" prop="depId">
+        <el-select v-model="form.depId" placeholder="请选择科室">
+          <el-option v-for="item in depList" :key="item.deptId" :label="item.deptName" :value="item.deptId"></el-option>
+        </el-select>
+      </el-form-item>
         <el-form-item label="床位编号" prop="bedNum">
           <el-input v-model="form.bedNum" placeholder="请输入床位编号" />
         </el-form-item>
-        <el-form-item label="科室id" prop="depId">
+        <!-- <el-form-item label="科室id" prop="depId">
           <el-input v-model="form.depId" placeholder="请输入科室id" />
-        </el-form-item>
-        <el-form-item label="床位状态" prop="bedState">
+        </el-form-item> -->
+        <!-- <el-form-item label="床位状态" prop="bedState">
           <el-input v-model="form.bedState" placeholder="请输入床位状态" />
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
@@ -136,11 +103,13 @@
 
 <script>
 import { listBed, getBed, delBed, addBed, updateBed } from "@/api/reghos-serv/bed";
+import { listDept } from "@/api/system/dept";
 
 export default {
   name: "Bed",
   data() {
     return {
+      depList: [],
       // 按钮loading
       buttonLoading: false,
       // 遮罩层
@@ -166,7 +135,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         bedNum: undefined,
-        bedState: undefined,
+        bedState: "",
       },
       // 表单参数
       form: {},
@@ -180,6 +149,7 @@ export default {
   },
   created() {
     this.getList();
+    this.queryDepList();
   },
   methods: {
     /** 查询病床床位列表 */
@@ -225,7 +195,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.bedId)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -290,6 +260,11 @@ export default {
       this.download('reghos-serv/bed/export', {
         ...this.queryParams
       }, `bed_${new Date().getTime()}.xlsx`)
+    },
+    queryDepList() {
+      listDept().then((result) => {
+        this.depList = result.data;
+      });
     }
   }
 };

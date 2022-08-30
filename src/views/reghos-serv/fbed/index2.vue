@@ -25,12 +25,19 @@
         <el-descriptions-item label="科室">{{ enter.depName }}</el-descriptions-item>
         <el-descriptions-item label="办理医生">{{ enter.userName }}</el-descriptions-item>
         <el-descriptions-item label="办理时间">{{ enter.createTime }}</el-descriptions-item>
+        <el-descriptions-item label="入住状态">{{ enter.bedId == null ? '未入院' : (enter.outData == null ? '已入院' : '已出院') }}</el-descriptions-item>
         <el-descriptions-item label="床位id">{{ enter.bedId }}</el-descriptions-item>
         <el-descriptions-item label="入院时间">{{ enter.enterDate }}</el-descriptions-item>
-        <!-- <el-descriptions-item label="是否入院">{{ enter.depId == null ? '未入院' : '已入院' }}</el-descriptions-item> -->
+        <el-descriptions-item label="出院时间" v-if="enter.outData != null">{{ enter.outData }}</el-descriptions-item>
         <el-descriptions-item label="备注">{{ enter.remark }}</el-descriptions-item>
-        <el-descriptions-item>
+        <el-descriptions-item v-if="enter.bedId == null">
           <el-button type="success" size="small" @click="handleFbed">分配床位</el-button>
+        </el-descriptions-item>
+        <el-descriptions-item v-if="enter.bedId != null && enter.outData == null">
+          <el-button type="success" size="small" @click="$message.error('暂未实现')">申请手术</el-button>
+        </el-descriptions-item>
+        <el-descriptions-item v-if="enter.bedId != null && enter.outData == null">
+          <el-button type="success" size="small" @click="handleChuYuan">出院</el-button>
         </el-descriptions-item>
         <!-- <el-descriptions-item>
                 <el-button type="success" size="small" @click="endRegister">结束挂号单</el-button>
@@ -61,7 +68,7 @@
 
 <script>
 
-import { getEnterByCardId, getBedListByDepId, goFBed } from '@/api/customer-serv/enter'
+import { getEnterByCardId, getBedListByDepId, goFBed, goChuYuan } from '@/api/customer-serv/enter'
 
 export default {
   data() {
@@ -106,6 +113,12 @@ export default {
         this.$message.success("床位分配成功，入院成功！");
         this.enter = result.data.enter;
         this.bedDialogFormVisible = false;
+      });
+    },
+    handleChuYuan() {
+      goChuYuan(this.enter).then((result) => {
+        this.$message.success("已出院，相应病床已释放");
+        this.enter = result.data.enter;
       });
     }
   },
