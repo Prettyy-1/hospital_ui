@@ -1,12 +1,25 @@
 @echo off
 echo.
-echo [信息] 使用 Vue CLI 命令运行 Web 工程。
+echo [锟斤拷息] 使锟斤拷 Vue CLI 锟斤拷锟斤拷锟斤拷锟斤拷 Web 锟斤拷锟教★拷
 echo.
 
 %~d0
 cd %~dp0
 
 cd ..
+REM ===== 寮�鍙戠幆澧冨彉閲忥紙鍚庣鏄犲皠涓庣鍙ｏ級 =====
+set VUE_APP_BASE_API=/dev-api
+set VUE_APP_CONTEXT_PATH=/
+set AUTH_TARGET=http://localhost:9200
+set SYSTEM_TARGET=http://localhost:9201
+set CODE_TARGET=http://localhost:9202
+set SCHEDULE_TARGET=http://localhost:9203
+set RESOURCE_TARGET=http://localhost:9300
+set MONITOR_TARGET=http://localhost:9100
+set JOB_TARGET=http://localhost:9900
+set GATEWAY_TARGET=http://localhost:8080
+set port=81
+
 npm run dev
 
 pause

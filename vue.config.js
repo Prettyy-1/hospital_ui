@@ -11,6 +11,16 @@ const name = process.env.VUE_APP_TITLE || '医院管理系统' // 网页标题
 
 const port = process.env.port || process.env.npm_config_port || 80 // 端口
 
+// 代理目标（可用环境变量覆盖）
+const AUTH_TARGET = process.env.AUTH_TARGET || 'http://localhost:9200'
+const SYSTEM_TARGET = process.env.SYSTEM_TARGET || 'http://localhost:9201'
+const CODE_TARGET = process.env.CODE_TARGET || 'http://localhost:9202'
+const SCHEDULE_TARGET = process.env.SCHEDULE_TARGET || 'http://localhost:9203'
+const RESOURCE_TARGET = process.env.RESOURCE_TARGET || 'http://localhost:9300'
+const MONITOR_TARGET = process.env.MONITOR_TARGET || 'http://localhost:9100'
+const JOB_TARGET = process.env.JOB_TARGET || 'http://localhost:9900'
+const GATEWAY_TARGET = process.env.GATEWAY_TARGET || 'http://localhost:8080'
+
 // vue.config.js 配置说明
 //官方vue.config.js 参考文档 https://cli.vuejs.org/zh/config/#css-loaderoptions
 // 这里只列一部分，具体配置参考文档
@@ -34,8 +44,68 @@ module.exports = {
     open: true,
     proxy: {
       // detail: https://cli.vuejs.org/config/#devserver-proxy
+      // 网关（可用时优先使用）
+      [process.env.VUE_APP_BASE_API + '/auth']: {
+        target: AUTH_TARGET,
+        changeOrigin: true,
+        pathRewrite: {
+          ['^' + process.env.VUE_APP_BASE_API]: ''
+        }
+      },
+      [process.env.VUE_APP_BASE_API + '/system']: {
+        target: SYSTEM_TARGET,
+        changeOrigin: true,
+        pathRewrite: {
+          ['^' + process.env.VUE_APP_BASE_API]: ''
+        }
+      },
+      // 代码生成相关接口（需优先于 /code，避免被更上层规则拦截）
+      [process.env.VUE_APP_BASE_API + '/code/gen']: {
+        target: CODE_TARGET,
+        changeOrigin: true,
+        pathRewrite: {
+          ['^' + process.env.VUE_APP_BASE_API]: ''
+        }
+      },
+      // 验证码接口走认证服务
+      [process.env.VUE_APP_BASE_API + '/code']: {
+        target: AUTH_TARGET,
+        changeOrigin: true,
+        pathRewrite: {
+          ['^' + process.env.VUE_APP_BASE_API]: ''
+        }
+      },
+      [process.env.VUE_APP_BASE_API + '/schedule']: {
+        target: SCHEDULE_TARGET,
+        changeOrigin: true,
+        pathRewrite: {
+          ['^' + process.env.VUE_APP_BASE_API]: ''
+        }
+      },
+      [process.env.VUE_APP_BASE_API + '/resource']: {
+        target: RESOURCE_TARGET,
+        changeOrigin: true,
+        pathRewrite: {
+          ['^' + process.env.VUE_APP_BASE_API]: ''
+        }
+      },
+      [process.env.VUE_APP_BASE_API + '/monitor']: {
+        target: MONITOR_TARGET,
+        changeOrigin: true,
+        pathRewrite: {
+          ['^' + process.env.VUE_APP_BASE_API]: ''
+        }
+      },
+      [process.env.VUE_APP_BASE_API + '/job']: {
+        target: JOB_TARGET,
+        changeOrigin: true,
+        pathRewrite: {
+          ['^' + process.env.VUE_APP_BASE_API]: ''
+        }
+      },
+      // 网关兜底（若 8080 可用则统一走网关）
       [process.env.VUE_APP_BASE_API]: {
-        target: `http://localhost:8080`,
+        target: GATEWAY_TARGET,
         changeOrigin: true,
         pathRewrite: {
           ['^' + process.env.VUE_APP_BASE_API]: ''
@@ -58,7 +128,7 @@ module.exports = {
         '@': resolve('src')
       }
     },
-    plugins: [
+    plugins: process.env.NODE_ENV !== 'development' ? [
       // http://doc.ruoyi.vip/ruoyi-vue/other/faq.html#使用gzip解压缩静态文件
       new CompressionPlugin({
         cache: false,                   // 不启用文件缓存
@@ -67,7 +137,7 @@ module.exports = {
         algorithm: 'gzip',              // 使用gzip压缩
         minRatio: 0.8                   // 压缩率小于1才会压缩
       })
-    ],
+    ] : [],
   },
   chainWebpack(config) {
     config.plugins.delete('preload') // TODO: need test
